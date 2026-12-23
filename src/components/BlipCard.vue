@@ -785,6 +785,10 @@
             :control-passed-text="translations.threadDividerControlPassed"
             :control-taken-meta-agent-text="translations.threadDividerControlTakenMetaAgent"
             :control-passed-meta-agent-text="translations.threadDividerControlPassedMetaAgent"
+            :control-take-text="translations.threadDividerControlTake"
+            :control-pass-text="translations.threadDividerControlPass"
+            :control-pass-meta-agent-text="translations.threadDividerControlPassMetaAgent"
+            :control-release-text="translations.threadDividerControlRelease"
           />
         </template>
 

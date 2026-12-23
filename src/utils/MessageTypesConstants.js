@@ -12,5 +12,8 @@ export const MessageTypesConstants = {
   MULTI_PARTNER_CONVERSATION_TEMPLATE: 'application/vnd.iris.multi-partner-conversation-template+json',
   MULTI_PARTNER_CONVERSATION_CONTEXT: 'application/vnd.iris.multi-partner-conversation-context+json',
   MULTI_PARTNER_CONVERSATION_CONTROL_TAKEN: 'application/vnd.iris.multi-partner-conversation-control-taken+json',
-  MULTI_PARTNER_CONVERSATION_CONTROL_PASSED: 'application/vnd.iris.multi-partner-conversation-control-passed+json'
+  MULTI_PARTNER_CONVERSATION_CONTROL_PASSED: 'application/vnd.iris.multi-partner-conversation-control-passed+json',
+  MULTI_PARTNER_CONVERSATION_CONTROL_TAKE: 'application/vnd.iris.multi-partner-conversation-control-take+json',
+  MULTI_PARTNER_CONVERSATION_CONTROL_PASS: 'application/vnd.iris.multi-partner-conversation-control-pass+json',
+  MULTI_PARTNER_CONVERSATION_CONTROL_RELEASE: 'application/vnd.iris.multi-partner-conversation-control-release+json'
 }
