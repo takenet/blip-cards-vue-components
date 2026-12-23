@@ -16,7 +16,7 @@ export default {
   props: {
     controlTakenText: {
       type: String,
-      default: 'Conversa transferida para provedor externo'
+      default: 'Provedor externo assumiu controle da conversa'
     },
     controlPassedText: {
       type: String,
@@ -24,11 +24,27 @@ export default {
     },
     controlTakenMetaAgentText: {
       type: String,
-      default: 'Conversa transferida para Meta Business Agent'
+      default: 'Meta Business Agent assumiu controle da conversa'
     },
     controlPassedMetaAgentText: {
       type: String,
       default: 'Conversa recebida de Meta Business Agent'
+    },
+    controlTakeText: {
+      type: String,
+      default: 'A Blip assumiu o controle da conversa'
+    },
+    controlPassText: {
+      type: String,
+      default: 'Conversa transferida para provedor externo'
+    },
+    controlPassMetaAgentText: {
+      type: String,
+      default: 'Conversa transferida para Meta Business Agent'
+    },
+    controlReleaseText: {
+      type: String,
+      default: 'A Blip liberou o controle da conversa'
     }
   },
   computed: {
@@ -40,7 +56,11 @@ export default {
         [THREAD_DIVIDER_VARIATION.CONTROL_TAKEN]: this.controlTakenText,
         [THREAD_DIVIDER_VARIATION.CONTROL_PASSED]: this.controlPassedText,
         [THREAD_DIVIDER_VARIATION.CONTROL_TAKEN_META_AGENT]: this.controlTakenMetaAgentText,
-        [THREAD_DIVIDER_VARIATION.CONTROL_PASSED_META_AGENT]: this.controlPassedMetaAgentText
+        [THREAD_DIVIDER_VARIATION.CONTROL_PASSED_META_AGENT]: this.controlPassedMetaAgentText,
+        [THREAD_DIVIDER_VARIATION.CONTROL_TAKE]: this.controlTakeText,
+        [THREAD_DIVIDER_VARIATION.CONTROL_PASS]: this.controlPassText,
+        [THREAD_DIVIDER_VARIATION.CONTROL_PASS_META_AGENT]: this.controlPassMetaAgentText,
+        [THREAD_DIVIDER_VARIATION.CONTROL_RELEASE]: this.controlReleaseText
       }
 
       return texts[this.variation] || ''
