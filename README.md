@@ -114,6 +114,22 @@ Is possible to group your cards using any rule you want. For that use the <blip-
 | disable-link | Used only in the plain text. This is used to do not render tag 'a' (OPTIONAL) | Boolean |
 | translation | Renders host-provided translations in the bubbles, with a toggle on the timestamp row. See [Message translation](#message-translation) (OPTIONAL) | Object |
 
+## Conversation routing dividers
+
+`<blip-card>` displays `messaging_handovers` events and `thread_control` actions as conversation
+dividers. The existing `translations` prop can override their pt-BR defaults:
+
+| Key | Source | When it appears | Default |
+|---|---|---|---|
+| `threadDividerControlTaken` | `messaging_handovers` | Another provider, such as the escalation partner, takes the thread | Provedor externo assumiu controle da conversa |
+| `threadDividerControlTakenMetaAgent` | `messaging_handovers` | Meta Business Agent takes the thread | Meta Business Agent assumiu controle da conversa |
+| `threadDividerControlPassed` | `messaging_handovers` | An external provider passes control to the integration | Conversa recebida de provedor externo |
+| `threadDividerControlPassedMetaAgent` | `messaging_handovers` | Meta Business Agent passes control to the integration | Conversa recebida de Meta Business Agent |
+| `threadDividerControlTake` | `thread_control` | The integration takes control | A Blip assumiu o controle da conversa |
+| `threadDividerControlPass` | `thread_control` | The integration passes control to a target other than `ai_agent` | Conversa transferida para provedor externo |
+| `threadDividerControlPassMetaAgent` | `thread_control` | The integration passes control to `ai_agent` | Conversa transferida para Meta Business Agent |
+| `threadDividerControlRelease` | `thread_control` | The integration releases control | A Blip liberou o controle da conversa |
+
 ## Message translation
 `<blip-group-card>` and `<blip-card>` accept an optional `translation` prop that renders translated content inside the bubble and a small translation control below it, on the same row as the message time:
 
