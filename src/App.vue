@@ -108,6 +108,22 @@
       </div>
 
       <div v-if="isSample === 'true'">
+        <h1>Formulários nativos:</h1>
+        <button
+          class="button"
+          v-for="example in nativeFormExamples"
+          :key="example.label"
+          @click="sendNativeForm(example)"
+        >
+          ENVIAR Formulário {{ example.label }}
+        </button>
+        <div v-if="trackingLog.length > 0" class="tracking-log">
+          <strong>Trackings recebidos:</strong>
+          <button class="button" @click="trackingLog = []">LIMPAR</button>
+          <pre v-for="(entry, index) in trackingLog" :key="index">{{ entry.eventName }}
+{{ entry.data }}</pre>
+        </div>
+
         <h1>Examples:</h1>
         <button class="button" @click="sendReplyMessage1">Alfredo Teste</button>
         <button class="button" @click="sendDeletedContent">
@@ -392,6 +408,7 @@
           :on-location-error="selected"
           :disable-link="disableLink"
           :readonly="readonly"
+          :tracking-handlers="trackingHandlers"
         />
         <div v-else v-for="(item, index) in docs" v-bind:key="index">
           <blip-card
@@ -412,6 +429,7 @@
             :disable-link="disableLink"
             :readonly="readonly"
             :translations="translations"
+            :tracking-handlers="trackingHandlers"
           />
         </div>
       </div>
@@ -3240,6 +3258,24 @@ export default {
       })
       this.send()
     },
+    sendNativeForm: function({ validation }) {
+      this.json = JSON.stringify({
+        id: `form-${Date.now()}`,
+        to: '128271320123982@0mn.io',
+        type: 'application/vnd.blip.form+json',
+        content: {
+          label: {
+            type: 'text/plain',
+            value: 'Preencha os dados abaixo para continuar'
+          },
+          validation
+        }
+      })
+      this.send()
+    },
+    logTracking: function(eventName, data) {
+      this.trackingLog.push({ eventName, data })
+    },
     onUnsupportedType: function(document) {},
     toogleBlipGroupCard: function() {
       this.showBlipGroupCard = !this.showBlipGroupCard
@@ -3275,6 +3311,72 @@ export default {
         messageDeleted: 'Esta mensagem foi excluída.'
       },
       isExternalMessage: false,
+      // The event names belong to the host, not to the cards
+      trackingHandlers: {
+        onFormFieldUsed: (data) => this.logTracking('blipchat-form-field-used', data),
+        onFormFieldFilled: (data) => this.logTracking('blipchat-form-field-filled', data)
+      },
+      trackingLog: [],
+      nativeFormExamples: [
+        {
+          label: 'simples',
+          validation: {
+            type: 'application/vnd.lime.form+json',
+            fields: [
+              { id: 'nome', label: 'Nome', type: 'text', required: true },
+              { id: 'email', label: 'E-mail', type: 'email', required: true },
+              { id: 'observacao', label: 'Observação', type: 'textarea' }
+            ]
+          }
+        },
+        {
+          label: 'com etapas e campo condicional',
+          validation: {
+            type: 'application/vnd.lime.form+json',
+            steps: [
+              {
+                title: 'Dados pessoais',
+                fields: [
+                  { id: 'nome', label: 'Nome', type: 'text', required: true },
+                  {
+                    id: 'estado_civil',
+                    label: 'Estado civil',
+                    type: 'select',
+                    required: true,
+                    options: [
+                      { value: 'solteiro', label: 'Solteiro(a)' },
+                      { value: 'casado', label: 'Casado(a)' }
+                    ]
+                  },
+                  {
+                    id: 'nome_conjuge',
+                    label: 'Nome do cônjuge',
+                    type: 'text',
+                    required: true,
+                    showWhen: { field: 'estado_civil', equals: 'casado' }
+                  }
+                ]
+              },
+              {
+                title: 'Atendimento',
+                fields: [
+                  { id: 'data_visita', label: 'Data da visita', type: 'date' },
+                  {
+                    id: 'periodo',
+                    label: 'Período',
+                    type: 'radio',
+                    required: true,
+                    options: [
+                      { value: 'manha', label: 'Manhã' },
+                      { value: 'tarde', label: 'Tarde' }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ],
       threadDividerExamples: [
         {
           label: 'control taken',
@@ -3522,5 +3624,17 @@ export default {
   width: 100%;
   padding: 3px;
   margin-top: 10px;
+}
+
+.tracking-log {
+  margin-top: 10px;
+  max-height: 400px;
+  overflow: auto;
+
+  pre {
+    font-size: 11px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
 }
 </style>

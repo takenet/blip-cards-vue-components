@@ -354,6 +354,22 @@ A structured form (several fields answered in a single interaction, optionally s
 - After the form is sent, the read-only summary shows the file name of each `file` field as a link (one link per file, separated by `, `, with `multiple`). It calls `on-media-selected(uri)` when the host provides it (blip-chat renews an expired link before opening it) and otherwise opens the address in a new tab. Only `http(s)` addresses are linked.
 - `on-selected` is called with a summary text with one `label: value` line per visible field, separated by line breaks (`\n`), which message bubbles keep, so the answer reads as a list. Empty fields show `—` (also in the card's read-only summary), and line breaks inside a value (e.g. a `textarea`) become ` / `, so each line is a field. Values use the display format (dates formatted with the browser locale, option labels for `select`/`radio`/`checkbox`, the file name as a link (`[name](https://…)`) for `file`, one per file separated by `, ` with `multiple`, so the file can still be opened from the conversation history). The second argument is `{ type: 'application/json', content: { [field.id]: value } }` containing the fields of all steps. Empty optional fields are sent as `""` (`[]` for `checkbox` and `file` with `multiple`). In the message bubble each link shows only the file name, and the collapsed preview ("Ver mais") counts only that name and never cuts a link in half. Once sent, the card shows a read-only summary.
 - When `hide-options` is true, the fields and all buttons are disabled. Hosts such as blip-chat set it on every card that is not the latest message of the conversation.
+- **Tracking**: pass `tracking-handlers` to `blip-card`/`blip-group-card`, an object with one optional function per tracked action. The host chooses the event names and where to send them. An error thrown by a handler is logged and does not affect the form.
+  - `onFormFieldUsed`: once per field when the form is shown, including fields of other steps and fields hidden by `showWhen`. Ignored fields are not reported.
+  - `onFormFieldFilled`: once per filled field when the user confirms it with `Continuar` or the submit button (pre-filled values included; empty and hidden fields are not reported).
+  - Each function receives a single object: `{ messageId, fieldId, fieldType, required, step, stepCount }`. `messageId` is the `id` of the document (`undefined` when it has none), and `step`/`stepCount` count every step of the form, including the ones hidden by `showWhen`. Answers, pre-filled values, labels and options are never included, since they may hold customer data; do not write customer data in field ids.
+  - Nothing is reported while `hide-options` is true. "Once" applies to each card instance: a form that is rendered again reports its events again.
+
+```html
+<blip-card :document="document" :tracking-handlers="trackingHandlers" />
+```
+
+```js
+trackingHandlers: {
+  onFormFieldUsed: (data) => analytics.track('<event name>', data),
+  onFormFieldFilled: (data) => analytics.track('<event name>', data)
+}
+```
 
 **Reading the answers in Builder** (no backend change is required; verified against Take.Blip.Builder 0.7.524 and on HMG):
 

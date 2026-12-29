@@ -344,6 +344,7 @@
           :on-upload-file="onUploadFile"
           :on-media-selected="onMediaSelected"
           :reply-callback="replyCallback"
+          :tracking-handlers="trackingHandlers"
         />
 
         <lime-input

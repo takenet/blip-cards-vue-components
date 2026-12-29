@@ -44,6 +44,7 @@
           :scroll-to-message-by-id="scrollToMessageById"
           :on-image-selected="onImageSelected"
           :on-upload-file="onUploadFile"
+          :tracking-handlers="trackingHandlers"
         />
         <blip-card-date
           v-if="group.date && group.hasNotification"

@@ -856,6 +856,10 @@ export default {
     fieldsSignature: function(newSignature, oldSignature) {
       const idsOf = (signature) => signature.split('#')[0].split('|').map((entry) => entry.split(':')[0]).join('|')
       this.syncFieldState(idsOf(newSignature) !== idsOf(oldSignature))
+      this.trackUsedFields()
+    },
+    hideOptions: function() {
+      this.trackUsedFields()
     },
     // Keeps the stored step on the one shown (when the current step gets hidden), so a step that
     // appears or reappears before it never moves the user
@@ -949,7 +953,43 @@ export default {
       // Files of lists waiting for a free slot and the ones uploading ({ fieldId, field, file, item })
       this.uploadQueue = []
       this.activeUploads = []
+      // Never reset: each event is reported only once per field
+      this.usedFieldIds = this.usedFieldIds || Object.create(null)
+      this.filledFieldIds = this.filledFieldIds || Object.create(null)
       this.startPrefilledLookups()
+      this.trackUsedFields()
+    },
+    // Every field of the form counts as used, including other steps and fields hidden by `showWhen`
+    trackUsedFields: function() {
+      this.trackFields('onFormFieldUsed', this.formFields, this.usedFieldIds)
+    },
+    trackFilledFields: function(fields) {
+      const filled = fields.filter((field) => !this.isEmptyValue(field, this.effectiveValue(field)))
+      this.trackFields('onFormFieldFilled', filled, this.filledFieldIds)
+    },
+    // Only how the form was built is reported. Answers, pre-filled values, labels and options are left
+    // out: the bot flow may write customer data in them
+    trackingPayload: function(field) {
+      return {
+        messageId: this.fullDocument && this.fullDocument.id,
+        fieldId: field.id,
+        fieldType: field.type,
+        required: !!field.required,
+        step: this.formSteps.findIndex((step) => step.fields.indexOf(field) !== -1) + 1,
+        stepCount: this.formSteps.length
+      }
+    },
+    trackFields: function(handlerName, fields, trackedIds) {
+      // A form that cannot be answered (e.g. from the history) reports nothing
+      if (this.hideOptions) {
+        return
+      }
+      fields.forEach((field) => {
+        if (!trackedIds[field.id]) {
+          trackedIds[field.id] = true
+          this.track(handlerName, this.trackingPayload(field))
+        }
+      })
     },
     // Keeps the reactive state in line with the current fields when the document (or the upload
     // support) changes on a mounted instance: existing values are preserved (a new pre-fill `value` of an
@@ -2240,6 +2280,7 @@ export default {
       }
 
       if (!this.isLastStep) {
+        this.trackFilledFields(this.currentFields)
         this.goToStep(this.visibleStepIndexes[this.stepPosition + 1])
         return
       }
@@ -2254,6 +2295,8 @@ export default {
         return
       }
 
+      // All steps: a postal code lookup may have filled a field of a step already confirmed
+      this.trackFilledFields(this.visibleFields)
       this.submitted = true
 
       if (this.onSelected) {

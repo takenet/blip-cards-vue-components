@@ -57,6 +57,11 @@ var baseComponent = {
     },
     externalMessageText: {
       type: String
+    },
+    // One optional function per tracked action (e.g. `onFormFieldUsed`); the host names and sends the events
+    trackingHandlers: {
+      type: Object,
+      default: undefined
     }
   },
   watch: {
@@ -90,6 +95,18 @@ var baseComponent = {
     }
   },
   methods: {
+    track: function(handlerName, payload) {
+      const handler = this.trackingHandlers && this.trackingHandlers[handlerName]
+      if (typeof handler !== 'function') {
+        return
+      }
+      // A failing host handler must never break the card
+      try {
+        handler(payload)
+      } catch (error) {
+        console.error(`Tracking handler "${handlerName}" failed`, error)
+      }
+    },
     toggleEdit: function() {
       this.isEditing = !this.isEditing
     },
